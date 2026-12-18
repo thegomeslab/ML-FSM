@@ -109,7 +109,9 @@ class FreezingString:
         self.natoms = len(self.atoms.numbers)
 
         if not self.use_cartesian_distance:
-            _interp_init = self.interp(reactant, product, ninterp=self.ninterp)
+            _interp_init = self.interp(
+                reactant, product, ninterp=self.ninterp, raise_on_backtransf_fail=self.raise_on_backtransf_fail
+            )
             s = calculate_arc_length(_interp_init())
             self.dist = s[-1]
             self.stepsize = self.dist / self.nnodes_min
@@ -123,7 +125,9 @@ class FreezingString:
         self.init_coordsobj: Optional[Redundant] = None
         if interp_method == "ric":
             self.init_coordsobj = (
-                _interp_init.coords if isinstance(_interp_init, RIC) else RIC(reactant, product, ninterp=2).coords
+                _interp_init.coords
+                if isinstance(_interp_init, RIC)
+                else RIC(reactant, product, ninterp=2, raise_on_backtransf_fail=self.raise_on_backtransf_fail).coords
             )
         else:
             self.init_coordsobj = None
@@ -167,7 +171,9 @@ class FreezingString:
         r_xyz, p_xyz = project_trans_rot(r_atoms.get_positions(), p_atoms.get_positions())
         r_xyz, p_xyz = r_xyz.flatten(), p_xyz.flatten()
 
-        interp = self.interp(r_atoms, p_atoms, ninterp=self.ninterp)
+        interp = self.interp(
+            r_atoms, p_atoms, ninterp=self.ninterp, raise_on_backtransf_fail=self.raise_on_backtransf_fail
+        )
         string = interp()
         s = calculate_arc_length(string)
 
@@ -208,7 +214,13 @@ class FreezingString:
         r_xyz, p_xyz = r_xyz.flatten(), p_xyz.flatten()
 
         return_q = self.use_cartesian_distance
-        interp = self.interp(r_atoms, p_atoms, ninterp=self.ninterp, return_q=return_q)
+        interp = self.interp(
+            r_atoms,
+            p_atoms,
+            ninterp=self.ninterp,
+            return_q=return_q,
+            raise_on_backtransf_fail=self.raise_on_backtransf_fail,
+        )
         try:
             self.coordsobj = interp.coords
         except Exception:
